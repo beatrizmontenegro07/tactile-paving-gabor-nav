@@ -27,12 +27,18 @@ def gabor_kernel(
     Obs.: nesta fórmula, θ é a direção em que a onda oscila, perpendicular às
     listras. Barras verticais na imagem respondem mais forte em θ = 0°.
     """
-    # TODO (Fellype):
-    # 1. Definir o tamanho do kernel a partir de σ e criar a grade (x, y).
-    # 2. Calcular x' e y' e aplicar a fórmula com NumPy.
-    #    NÃO usar cv2.getGaborKernel: o grupo precisa explicar cada parâmetro.
-    # 3. Visualizar o kernel para conferir o resultado.
-    raise NotImplementedError("gabor_kernel: responsável Fellype")
+    radius = int(np.ceil(3 * sigma)) #elemento que representa o raio do kernel, garantindo que a janela gaussiana seja suficientemente grande para capturar a maior parte da energia do filtro.
+    coords = np.arange(-radius, radius + 1) #coordenadas x e y do kernel, variando de -radius a +radius, criando uma grade de pontos para calcular o valor do kernel em cada posição.
+    x, y = np.meshgrid(coords, coords) #cria uma grade de pontos (x, y) para calcular o valor do kernel em cada posição.
+
+    x_prime = x * np.cos(theta) + y * np.sin(theta) #valor x transformado (x') após a rotação pelo ângulo theta, usado na fórmula do kernel de Gabor.
+    y_prime = -x * np.sin(theta) + y * np.cos(theta) #valor y transformado (y') após a rotação pelo ângulo theta, usado na fórmula do kernel de Gabor.
+
+    gaussian = np.exp(
+        -(x_prime**2 + gamma**2 * y_prime**2) / (2 * sigma**2) #aplicação do fator gaussiano na fórmula do kernel de Gabor, que controla a forma da janela gaussiana e a intensidade do filtro.
+    )
+    wave = np.cos(2 * np.pi * x_prime / lam + psi) #onda senoidal na fórmula do kernel de Gabor, que representa a oscilação da função de Gabor ao longo da direção x', controlada pelo comprimento de onda lam e pela fase psi.
+    return gaussian * wave #o retorno do kernel de Gabor é o produto da janela gaussiana e da onda senoidal, resultando em um filtro que responde a padrões específicos na imagem, dependendo dos parâmetros fornecidos.
 
 
 def build_bank() -> list[list[np.ndarray]]:
