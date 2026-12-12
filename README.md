@@ -18,6 +18,14 @@ python -m src.realtime --video data/raw/videos/<arquivo>
 
 `--video` aceita um arquivo ou a URL do stream do celular. Execute a partir da raiz do repositório.
 
+## Testes
+
+```bash
+python -m unittest discover tests -v
+```
+
+Os testes ficam em `tests/` e usam o `unittest`, que já vem com o Python.
+
 ## Pipeline
 
 Captura → pré-processamento → banco de Gabor → energia por bloco → classificação → morfologia → interrupções → saída em vídeo
