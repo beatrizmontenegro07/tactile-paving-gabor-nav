@@ -35,6 +35,8 @@ ENERGY_BLUR_SIGMA = None
 
 # --- Atributos e classificação por blocos (Etapa 3) ---
 BLOCK_SIZE = 32  # blocos de 32x32 px
+# Menor valor aceito para E_min no cálculo da anisotropia (evita divisão por 0)
+ANISOTROPY_EPS = 1e-6
 
 # TODO (Beatriz, com apoio de Fellype): escolher os limiares no gráfico
 # "energia total x anisotropia", usando só as fotos de calibração.
