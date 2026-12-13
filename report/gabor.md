@@ -116,4 +116,16 @@ as respostas. Por isso, os parâmetros e os limiares precisam ser avaliados
 com exemplos pré-processados e rotulados.
 
 ## Cálculo do Mapa de Energia (gabor_energy):
-a fazer
+A função `gabor_energy` aplica os kernels do banco à imagem em tons de cinza e
+resume a intensidade das respostas em mapas de energia, um para cada
+orientação. Em cada pixel, uma energia alta indica que a vizinhança tem uma
+textura mais parecida com o padrão procurado por aquela orientação. O
+suavizamento reduz variações locais, e, entre as escalas, é mantida a resposta
+mais forte para que uma escala compatível não seja diluída por outra.
+
+Esses mapas ajudam a comparar a presença e a direção das texturas do piso.
+Assim, fornecem informações para as etapas seguintes distinguirem o piso tátil
+direcional, o piso de alerta e a calçada comum. Essa análise é importante para
+o objetivo do projeto: apoiar a navegação de pessoas com baixa visão e
+identificar possíveis interrupções na trilha tátil. A energia, por si só, não
+classifica o piso; ela é uma das informações usadas pelo restante do sistema.
