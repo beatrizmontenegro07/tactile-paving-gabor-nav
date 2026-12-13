@@ -38,7 +38,8 @@ class TestBlocos(unittest.TestCase):
         energy[:, :, 8:] = 1000.0  # coluna que sobra à direita
         features = block_features(energy, 4)
         self.assertEqual(features["energy"].shape, (2, 2))
-        np.testing.assert_allclose(features["energy"], N * 1.0)
+        # Blocos todos iguais: energia relativa 1 (a sobra de 1000 não entrou)
+        np.testing.assert_allclose(features["energy"], 1.0)
 
     def test_media_de_cada_bloco(self):
         # Um único mapa diferente de zero, com valores conhecidos por bloco.
@@ -50,8 +51,9 @@ class TestBlocos(unittest.TestCase):
             [0, 4, 2, 2],
         ]
         features = block_features(energy, 2)
-        # Médias dos blocos 2x2: 4, 10, 1, 2 (os outros mapas são zero).
-        np.testing.assert_allclose(features["energy"], [[4, 10], [1, 2]])
+        # Médias dos blocos 2x2: 4, 10, 1, 2 (os outros mapas são zero),
+        # divididas pela mediana delas, que é 3.
+        np.testing.assert_allclose(features["energy"], np.array([[4, 10], [1, 2]]) / 3)
 
     def test_blocos_independentes(self):
         # Metade esquerda listrada em 0 graus, metade direita em 90 graus.
@@ -70,8 +72,26 @@ class TestAtributos(unittest.TestCase):
     """Energia total, anisotropia e orientação dominante."""
 
     def test_energia_total_e_a_soma(self):
+        # Metade dos blocos com soma 10 (1+2+3+4) e metade com soma 20:
+        # a mediana é 15, então a energia relativa fica 10/15 e 20/15.
+        energy = constant_energy([1.0, 2.0, 3.0, 4.0])
+        energy[:, :, energy.shape[2] // 2 :] *= 2
+        features = block_features(energy, 4)
+        self.assertAlmostEqual(features["energy"].min(), 10 / 15)
+        self.assertAlmostEqual(features["energy"].max(), 20 / 15)
+
+    def test_energia_relativa_ao_quadro(self):
+        # O bloco típico do quadro (a mediana) vale 1
         features = block_features(constant_energy([1.0, 2.0, 3.0, 4.0]), 4)
-        np.testing.assert_allclose(features["energy"], 10.0)
+        np.testing.assert_allclose(features["energy"], 1.0)
+
+    def test_contraste_do_quadro_nao_muda_a_energia(self):
+        # A mesma textura com o dobro de contraste dá a mesma energia relativa
+        rng = np.random.default_rng(0)
+        energy = rng.uniform(0, 5, (N, 64, 64))
+        normal = block_features(energy, 16)["energy"]
+        strong = block_features(2 * energy, 16)["energy"]
+        np.testing.assert_allclose(normal, strong)
 
     def test_anisotropia_e_max_sobre_min(self):
         features = block_features(constant_energy([1.0, 2.0, 8.0, 4.0]), 4)
@@ -125,7 +145,7 @@ class TestEntrada(unittest.TestCase):
         # gabor_energy trabalha com imagens float32.
         energy = np.ones((N, 64, 64), dtype=np.float32)
         features = block_features(energy, 32)
-        np.testing.assert_allclose(features["energy"], 4.0)
+        np.testing.assert_allclose(features["energy"], 1.0)  # blocos iguais
 
     def test_formato_errado(self):
         with self.assertRaises(ValueError):

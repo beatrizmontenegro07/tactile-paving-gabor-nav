@@ -36,14 +36,24 @@ class TestGaborKernel(unittest.TestCase):
         expected = np.exp(
             -(x_prime**2 + gamma**2 * y_prime**2) / (2 * sigma**2)
         ) * np.cos(2 * np.pi * x_prime / lam + psi)
+        expected -= expected.mean()  # o kernel é ajustado para ter média zero
 
         kernel = gabor_kernel(lam, theta, sigma, gamma, psi)
         np.testing.assert_allclose(kernel, expected)
 
-    def test_centro_e_exatamente_um_quando_psi_zero(self):
+    def test_centro_e_o_pico_quando_psi_zero(self):
+        # Com ψ = 0, gaussiana e cosseno são máximos no centro. Depois do ajuste
+        # de média zero o centro deixa de valer exatamente 1, mas continua
+        # sendo o maior valor do kernel
         kernel = gabor_kernel(8.0, np.pi / 3, 3.0, 0.5, 0.0)
         center = (kernel.shape[0] // 2, kernel.shape[1] // 2)
-        np.testing.assert_allclose(kernel[center], 1.0)
+        self.assertEqual(kernel[center], kernel.max())
+
+    def test_kernel_tem_media_zero(self):
+        # Média zero: uma imagem lisa (sem textura) não gera resposta
+        for lam, sigma in [(8.0, 9.0), (14.0, 9.0), (24.0, 10.0)]:
+            kernel = gabor_kernel(lam, 0.0, sigma, 0.5, 0.0)
+            self.assertAlmostEqual(kernel.mean(), 0.0, places=12)
 
     def test_psi_pi_sobre_2_inverte_a_fase_na_origem(self):
         kernel = gabor_kernel(8.0, 0.0, 3.0, 0.5, np.pi / 2)

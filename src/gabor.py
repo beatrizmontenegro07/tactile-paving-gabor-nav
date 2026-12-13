@@ -41,7 +41,9 @@ def gabor_kernel(
         -(x_prime**2 + gamma**2 * y_prime**2) / (2 * sigma**2) #aplicação do fator gaussiano na fórmula do kernel de Gabor, que controla a forma da janela gaussiana e a intensidade do filtro.
     )
     wave = np.cos(2 * np.pi * x_prime / lam + psi) #onda senoidal na fórmula do kernel de Gabor, que representa a oscilação da função de Gabor ao longo da direção x', controlada pelo comprimento de onda lam e pela fase psi.
-    return gaussian * wave #o retorno do kernel de Gabor é o produto da janela gaussiana e da onda senoidal, resultando em um filtro que responde a padrões específicos na imagem, dependendo dos parâmetros fornecidos.
+    kernel = gaussian * wave #o kernel de Gabor é o produto da janela gaussiana e da onda senoidal, resultando em um filtro que responde a padrões específicos na imagem, dependendo dos parâmetros fornecidos.
+    # Média zero: sem isso o kernel também responde ao brilho (sombras, manchas claras)
+    return kernel - kernel.mean()
 
 
 def build_bank() -> list[list[np.ndarray]]:
