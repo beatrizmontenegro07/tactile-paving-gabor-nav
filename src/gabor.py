@@ -4,6 +4,7 @@ Responsável: Fellype
 """
 
 import numpy as np
+import config
 
 
 def gabor_kernel(
@@ -48,10 +49,36 @@ def build_bank() -> list[list[np.ndarray]]:
         bank[i][j]: kernel da orientação i e da escala (λ) j, na ordem de
         config.ORIENTATIONS_DEG e config.LAMBDAS.
     """
-    # TODO (Fellype):
-    # 1. Chamar gabor_kernel para cada orientação e cada λ de config.py,
-    #    convertendo os ângulos de graus para radianos.
-    raise NotImplementedError("build_bank: responsável Fellype")
+    bank = []
+
+    if (
+        config.LAMBDAS is None
+        or config.SIGMA is None
+        or config.GAMMA is None
+        or config.PSI is None
+    ):
+        raise ValueError("Parâmetros do banco de Gabor não totalmentes configurados.")
+
+    for angle_deg in config.ORIENTATIONS_DEG:
+        kernels = []
+
+        # Converte a orientação de graus para radianos
+        theta = np.deg2rad(angle_deg)
+        #constroi um kernel de Gabor para cada combinação de orientação e escala (λ) definida nos parâmetros de configuração.
+        for lambd in config.LAMBDAS:
+            kernel = gabor_kernel(
+                lam=lambd, #comprimento de onda (λ) do kernel, que define a distância entre as listras do padrão de Gabor.
+                theta=theta, #ângulo de orientação (θ) do kernel, que define a direção em que a onda oscila, perpendicular às listras.
+                sigma=config.SIGMA, #tamanho da janela gaussiana (σ) do kernel, que controla a largura da função de Gabor e a suavidade do filtro.
+                gamma=config.GAMMA, #alongamento da janela (γ) do kernel, que controla a forma da função de Gabor, tornando-a mais alongada ou mais circular.
+                psi=config.PSI #fase (ψ) do kernel, que define o deslocamento da onda senoidal na função de Gabor, afetando a posição das listras no padrão do filtro.
+            )
+
+            kernels.append(kernel)
+
+        bank.append(kernels)
+
+    return bank
 
 
 def gabor_energy(gray: np.ndarray, bank: list[list[np.ndarray]]) -> np.ndarray:
@@ -64,9 +91,7 @@ def gabor_energy(gray: np.ndarray, bank: list[list[np.ndarray]]) -> np.ndarray:
         Array (n_orientações, H, W) com as energias.
     """
     # TODO (Fellype):
-    # 1. Aplicar cada kernel com cv2.filter2D. Se o professor exigir filtragem
-    #    sem funções prontas, reaproveitar a correlate2d do trabalho anterior
-    #    nas imagens estáticas.
+    # 1. Aplicar cada kernel com cv2.filter2D.
     # 2. Energia = módulo da resposta, suavizado com uma gaussiana grande.
     # 3. Combinar as 2 escalas, deixando um único mapa por orientação.
     #    O plano não define como (ex.: soma ou máximo): decidir e justificar.
