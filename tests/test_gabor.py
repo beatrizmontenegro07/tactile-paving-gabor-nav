@@ -8,11 +8,12 @@ import unittest
 import sys
 from unittest.mock import patch
 
+import cv2
 import numpy as np
 
 from src import config
 sys.modules.setdefault("config", config)
-from src.gabor import build_bank, gabor_kernel
+from src.gabor import build_bank, gabor_energy, gabor_kernel
 
 
 class TestGaborKernel(unittest.TestCase):
@@ -135,6 +136,86 @@ class TestBuildBank(unittest.TestCase):
             config.PSI,
         )
         self.assertEqual(valores, atuais)
+
+
+class TestGaborEnergy(unittest.TestCase):
+    """Energia dos mapas produzidos pelas respostas dos filtros de Gabor."""
+
+    def test_formato_tipo_finitos_e_quantidade_de_orientacoes(self):
+        gray = np.random.default_rng(0).uniform(0, 1, (32, 24)).astype(np.float32)
+        bank = build_bank()
+
+        energy = gabor_energy(gray, bank)
+
+        self.assertEqual(energy.shape, (len(config.ORIENTATIONS_DEG), 32, 24))
+        self.assertEqual(energy.dtype, np.float32)
+        self.assertTrue(np.all(np.isfinite(energy)))
+        self.assertTrue(np.all(energy >= 0))
+
+    def test_imagem_preta_produz_energia_zero(self):
+        gray = np.zeros((16, 16), dtype=np.float32)
+        bank = build_bank()
+
+        energy = gabor_energy(gray, bank)
+
+        np.testing.assert_allclose(energy, 0.0, atol=1e-7)
+
+    def test_maximo_combina_as_escalas_de_cada_orientacao(self):
+        gray = np.ones((12, 12), dtype=np.float32)
+        bank = [
+            [np.full((3, 3), 1.0, dtype=np.float32),
+             np.full((3, 3), 2.0, dtype=np.float32)]
+        ]
+
+        energy = gabor_energy(gray, bank)
+
+        expected_scales = []
+        for kernel in bank[0]:
+            response = cv2.filter2D(gray, cv2.CV_32F, kernel)
+            expected_scales.append(
+                cv2.GaussianBlur(
+                    np.abs(response),
+                    (0, 0),
+                    config.ENERGY_BLUR_SIGMA,
+                )
+            )
+        expected = np.maximum.reduce(expected_scales)[np.newaxis, ...]
+        np.testing.assert_allclose(energy, expected)
+
+    def test_energia_e_modulo_da_resposta(self):
+        gray = np.ones((9, 9), dtype=np.float32)
+        bank = [[np.full((3, 3), -1.0, dtype=np.float32)]]
+
+        energy = gabor_energy(gray, bank)
+
+        response = cv2.filter2D(gray, cv2.CV_32F, bank[0][0])
+        expected = cv2.GaussianBlur(
+            np.abs(response),
+            (0, 0),
+            config.ENERGY_BLUR_SIGMA,
+        )
+        np.testing.assert_allclose(energy[0], expected)
+
+    def test_erro_quando_sigma_de_suavizacao_e_none(self):
+        gray = np.ones((8, 8), dtype=np.float32)
+
+        with patch.object(config, "ENERGY_BLUR_SIGMA", None):
+            with self.assertRaises(ValueError):
+                gabor_energy(gray, build_bank())
+
+    def test_nao_altera_imagem_nem_banco(self):
+        rng = np.random.default_rng(0)
+        gray = rng.uniform(0, 1, (20, 20)).astype(np.float32)
+        bank = build_bank()
+        gray_copy = gray.copy()
+        bank_copy = [[kernel.copy() for kernel in kernels] for kernels in bank]
+
+        gabor_energy(gray, bank)
+
+        np.testing.assert_array_equal(gray, gray_copy)
+        for kernels, kernels_copy in zip(bank, bank_copy):
+            for kernel, kernel_copy in zip(kernels, kernels_copy):
+                np.testing.assert_array_equal(kernel, kernel_copy)
 
 
 if __name__ == "__main__":

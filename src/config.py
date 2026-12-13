@@ -30,7 +30,7 @@ SIGMA = 9.0 #valor provisório, precisa ser calibrado
 GAMMA = 0.5 #valor provisório, precisa ser calibrado
 PSI = 0.0 #valor provisório, precisa ser calibrado
 # TODO (Fellype): σ da gaussiana grande que suaviza os mapas de energia.
-ENERGY_BLUR_SIGMA = None
+ENERGY_BLUR_SIGMA = 16 #valor provisório, precisa ser calibrado
 
 # --- Atributos e classificação por blocos (Etapa 3) ---
 BLOCK_SIZE = 32  # blocos de 32x32 px

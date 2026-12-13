@@ -5,6 +5,7 @@ Responsável: Fellype
 
 import numpy as np
 import config
+import cv2
 
 
 def gabor_kernel(
@@ -90,11 +91,22 @@ def gabor_energy(gray: np.ndarray, bank: list[list[np.ndarray]]) -> np.ndarray:
     Saída:
         Array (n_orientações, H, W) com as energias.
     """
-    # TODO (Fellype):
-    # 1. Aplicar cada kernel com cv2.filter2D.
-    # 2. Energia = módulo da resposta, suavizado com uma gaussiana grande.
-    # 3. Combinar as 2 escalas, deixando um único mapa por orientação.
-    #    O plano não define como (ex.: soma ou máximo): decidir e justificar.
-    # 4. Gerar a figura com os 4 mapas de energia para o relatório.
-    # 5. Otimizar a velocidade dos filtros (12/12).
-    raise NotImplementedError("gabor_energy: responsável Fellype")
+    if config.ENERGY_BLUR_SIGMA is None:
+        raise ValueError("ENERGY_BLUR_SIGMA não configurado.")
+
+    energies = []
+    for kernels in bank:  # uma lista de kernels (escalas) por orientação
+        scale_energies = []
+        for kernel in kernels: #itera sobre os kernels de Gabor para cada orientação, aplicando cada kernel à imagem cinza e calculando a energia resultante.
+            response = cv2.filter2D(gray, cv2.CV_32F, kernel) # aplica o kernel de Gabor à imagem cinza
+            # energia = módulo da resposta suavizado por uma gaussiana grande
+            energy = cv2.GaussianBlur(
+                np.abs(response), (0, 0), config.ENERGY_BLUR_SIGMA #aplica um desfoque gaussiano à energia calculada, suavizando o mapa de energia resultante para reduzir o ruído e destacar as regiões de interesse na imagem.
+            )
+            scale_energies.append(energy)
+
+        # Máximo entre as escalas: vale a escala cujo λ melhor casa com a
+        # textura, sem diluir a resposta com a escala que não casa.
+        energies.append(np.maximum.reduce(scale_energies))
+
+    return np.stack(energies) #retorna as energias calculadas para cada orientação
