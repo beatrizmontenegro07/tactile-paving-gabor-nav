@@ -1,7 +1,10 @@
 # Vídeos do YouTube: direitos autorais de terceiros, não versionar
 data/raw/videos/youtube/
+data/raw/fotos/youtube/
 
 /.venv
 
 */__pycache__
 
+# Figura com quadro de vídeo do YouTube
+outputs/images/degraus.png

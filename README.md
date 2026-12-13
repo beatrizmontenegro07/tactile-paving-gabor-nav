@@ -36,7 +36,7 @@ O espectro de potência (figuras por classe) e os degraus (extra) são ramos de 
 
 | Integrante | Responsabilidade | Arquivos |
 |---|---|---|
-| Georgiana | Dados, pré-processamento, pós-processamento e degraus | `preprocessing.py`, `postprocess.py`, `steps.py`, `data/` |
+| Georgiana | Dados, pré-processamento, pós-processamento e degraus | `dataset.py`, `preprocessing.py`, `postprocess.py`, `steps.py`, `data/` |
 | Fellype | Filtros de Gabor e espectro de potência 2D | `gabor.py`, `spectrum.py` |
 | Beatriz | Classificação, interrupções, tempo real e integração | `features.py`, `classify.py`, `track.py`, `realtime.py`, `evaluate.py`, `config.py` |
 
@@ -53,6 +53,7 @@ Para listar as tarefas de alguém: `grep -rn "TODO (Fellype" src notebooks data`
 │   └── README.md           onde e como cada arquivo foi capturado
 ├── src/
 │   ├── config.py           λ, σ, tamanho do bloco, limiares
+│   ├── dataset.py          extrai quadros e gera os rótulos
 │   ├── preprocessing.py
 │   ├── gabor.py
 │   ├── spectrum.py

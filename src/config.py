@@ -73,3 +73,10 @@ COLOR_DIRECIONAL = (0, 255, 0)  # verde
 COLOR_ALERTA = (0, 255, 255)  # amarelo
 COLOR_INTERRUPCAO = (0, 0, 255)  # vermelho
 COLOR_DEGRAU = (255, 0, 0)  # azul
+
+# --- Gabarito (src/dataset.py) ---
+# Faixa de azul em HSV do OpenCV (H vai de 0 a 179). Só monta os rótulos dos
+# vídeos do grupo; o sistema não usa cor.
+LABEL_BLUE_LOW = (90, 60, 60)
+LABEL_BLUE_HIGH = (118, 255, 255)
+LABEL_CLOSE_SIZE = 21  # px, no tamanho original do quadro
