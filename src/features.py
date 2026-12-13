@@ -21,13 +21,6 @@ def block_features(energy: np.ndarray, size: int) -> dict[str, np.ndarray]:
             "anisotropy": anisotropia;
             "orientation": orientação dominante, em graus.
     """
-    # TODO (Beatriz):
-    # 1. Dividir os mapas em blocos de size x size pixels.
-    # 2. Calcular a energia média de cada orientação: E0, E45, E90 e E135.
-    # 3. Energia total = soma das quatro (mostra se há textura forte).
-    # 4. Anisotropia = E_max / E_min (mostra se uma direção domina).
-    #    Cuidar da divisão por zero quando E_min = 0.
-    # 5. Orientação dominante = orientação de maior energia.
     
     energy = np.asarray(energy)
     if energy.ndim != 3:
