@@ -58,11 +58,15 @@ MIN_TACTILE_FRACTION = None
 GAP_MIN_ROWS = None
 
 # --- Degraus (Etapa 6, extra) ---
-# TODO (Georgiana): força mínima do pico, fração da largura que a borda deve
-# atravessar e número de quadros seguidos para sinalizar "possível degrau".
-STEP_PEAK_THRESHOLD = None
-STEP_MIN_WIDTH_FRACTION = None
-STEP_MIN_FRAMES = None
+STEP_BLUR_SIGMA = 3.0  # suaviza mais que a Etapa 1: o degrau é uma borda grande
+STEP_PEAK_THRESHOLD = 0.15  # força mínima da borda (resposta do Sobel)
+STEP_ROW_TOLERANCE = 5  # px que a borda pode variar em torno da linha
+# O degrau raramente aparece na horizontal: a projeção é repetida inclinada
+STEP_ANGLES_DEG = tuple(range(-30, 31, 5))
+STEP_MIN_WIDTH_FRACTION = 0.55  # fração da largura que a borda atravessa
+# Quadros seguidos para sinalizar "possível degrau" (8 = 0,27 s a 30 fps). Se o
+# laço de vídeo pular quadros, reduzir na mesma proporção.
+STEP_MIN_FRAMES = 8
 
 # --- Tempo real (Etapa 7) ---
 TARGET_FPS = 10  # meta mínima a 480 px de largura
