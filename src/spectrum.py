@@ -21,11 +21,15 @@ def power_spectrum(block: np.ndarray) -> np.ndarray:
         alerta: vários picos formando uma grade, em duas direções;
         comum: energia espalhada, sem picos marcados.
     """
-    # TODO (Fellype):
-    # 1. Multiplicar o bloco por uma janela de Hann para evitar efeito de borda.
-    # 2. Calcular a FFT 2D e aplicar fftshift.
-    # 3. Calcular o quadrado do módulo e passar para escala log.
-    # 4. Gerar uma figura com o espectro típico de cada classe (relatório).
-    # 5. Opcional: usar a orientação do pico como segunda opinião sobre a
-    #    direção da trilha.
-    raise NotImplementedError("power_spectrum: responsável Fellype")
+    block = block.astype(np.float64) #cria um bloco de ponto flutuante para evitar overflow na FFT
+
+    # Janela de Hann 2D: leva as bordas do bloco a zero, evitando o efeito de borda
+    hann = np.outer(np.hanning(block.shape[0]), np.hanning(block.shape[1]))
+    # Remove a média antes: sem isso o brilho (frequência zero) domina o espectro
+    windowed = (block - block.mean()) * hann
+
+    # FFT 2D, com a frequência zero deslocada para o centro
+    spectrum = np.fft.fftshift(np.fft.fft2(windowed))
+
+    # |F|^2 em escala log; log1p evita log(0)
+    return np.log1p(np.abs(spectrum) ** 2)
