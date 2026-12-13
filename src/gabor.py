@@ -4,8 +4,9 @@ Responsável: Fellype
 """
 
 import numpy as np
-import config
 import cv2
+
+from src import config
 
 
 def gabor_kernel(

@@ -5,14 +5,12 @@ Executar a partir da raiz do repositorio:
 """
 
 import unittest
-import sys
 from unittest.mock import patch
 
 import cv2
 import numpy as np
 
 from src import config
-sys.modules.setdefault("config", config)
 from src.gabor import build_bank, gabor_energy, gabor_kernel
 
 
