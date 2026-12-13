@@ -54,8 +54,12 @@ MIN_REGION_BLOCKS = 6  # regiões táteis menores que isso são descartadas
 # --- Interrupções (Etapa 5) ---
 # TODO (Beatriz): fração mínima de blocos táteis por linha e K, o número de
 # linhas seguidas abaixo dela que caracteriza uma interrupção.
-MIN_TACTILE_FRACTION = None
-GAP_MIN_ROWS = None
+#    Valores iniciais, a ajustar nos vídeos.
+MIN_TACTILE_FRACTION = 0.5
+GAP_MIN_ROWS = 2
+# Uma coluna (no sentido da trilha) faz parte da trilha quando tem piso tátil
+# em pelo menos esta fração das linhas que a coluna mais ocupada tem.
+TRAIL_COLUMN_OCCUPANCY = 0.5
 
 # --- Degraus (Etapa 6, extra) ---
 STEP_BLUR_SIGMA = 3.0  # suaviza mais que a Etapa 1: o degrau é uma borda grande
