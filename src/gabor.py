@@ -4,6 +4,9 @@ Responsável: Fellype
 """
 
 import numpy as np
+import cv2
+
+from src import config
 
 
 def gabor_kernel(
@@ -27,12 +30,18 @@ def gabor_kernel(
     Obs.: nesta fórmula, θ é a direção em que a onda oscila, perpendicular às
     listras. Barras verticais na imagem respondem mais forte em θ = 0°.
     """
-    # TODO (Fellype):
-    # 1. Definir o tamanho do kernel a partir de σ e criar a grade (x, y).
-    # 2. Calcular x' e y' e aplicar a fórmula com NumPy.
-    #    NÃO usar cv2.getGaborKernel: o grupo precisa explicar cada parâmetro.
-    # 3. Visualizar o kernel para conferir o resultado.
-    raise NotImplementedError("gabor_kernel: responsável Fellype")
+    radius = int(np.ceil(3 * sigma)) #elemento que representa o raio do kernel, garantindo que a janela gaussiana seja suficientemente grande para capturar a maior parte da energia do filtro.
+    coords = np.arange(-radius, radius + 1) #coordenadas x e y do kernel, variando de -radius a +radius, criando uma grade de pontos para calcular o valor do kernel em cada posição.
+    x, y = np.meshgrid(coords, coords) #cria uma grade de pontos (x, y) para calcular o valor do kernel em cada posição.
+
+    x_prime = x * np.cos(theta) + y * np.sin(theta) #valor x transformado (x') após a rotação pelo ângulo theta, usado na fórmula do kernel de Gabor.
+    y_prime = -x * np.sin(theta) + y * np.cos(theta) #valor y transformado (y') após a rotação pelo ângulo theta, usado na fórmula do kernel de Gabor.
+
+    gaussian = np.exp(
+        -(x_prime**2 + gamma**2 * y_prime**2) / (2 * sigma**2) #aplicação do fator gaussiano na fórmula do kernel de Gabor, que controla a forma da janela gaussiana e a intensidade do filtro.
+    )
+    wave = np.cos(2 * np.pi * x_prime / lam + psi) #onda senoidal na fórmula do kernel de Gabor, que representa a oscilação da função de Gabor ao longo da direção x', controlada pelo comprimento de onda lam e pela fase psi.
+    return gaussian * wave #o retorno do kernel de Gabor é o produto da janela gaussiana e da onda senoidal, resultando em um filtro que responde a padrões específicos na imagem, dependendo dos parâmetros fornecidos.
 
 
 def build_bank() -> list[list[np.ndarray]]:
@@ -42,10 +51,36 @@ def build_bank() -> list[list[np.ndarray]]:
         bank[i][j]: kernel da orientação i e da escala (λ) j, na ordem de
         config.ORIENTATIONS_DEG e config.LAMBDAS.
     """
-    # TODO (Fellype):
-    # 1. Chamar gabor_kernel para cada orientação e cada λ de config.py,
-    #    convertendo os ângulos de graus para radianos.
-    raise NotImplementedError("build_bank: responsável Fellype")
+    bank = []
+
+    if (
+        config.LAMBDAS is None
+        or config.SIGMA is None
+        or config.GAMMA is None
+        or config.PSI is None
+    ):
+        raise ValueError("Parâmetros do banco de Gabor não totalmentes configurados.")
+
+    for angle_deg in config.ORIENTATIONS_DEG:
+        kernels = []
+
+        # Converte a orientação de graus para radianos
+        theta = np.deg2rad(angle_deg)
+        #constroi um kernel de Gabor para cada combinação de orientação e escala (λ) definida nos parâmetros de configuração.
+        for lambd in config.LAMBDAS:
+            kernel = gabor_kernel(
+                lam=lambd, #comprimento de onda (λ) do kernel, que define a distância entre as listras do padrão de Gabor.
+                theta=theta, #ângulo de orientação (θ) do kernel, que define a direção em que a onda oscila, perpendicular às listras.
+                sigma=config.SIGMA, #tamanho da janela gaussiana (σ) do kernel, que controla a largura da função de Gabor e a suavidade do filtro.
+                gamma=config.GAMMA, #alongamento da janela (γ) do kernel, que controla a forma da função de Gabor, tornando-a mais alongada ou mais circular.
+                psi=config.PSI #fase (ψ) do kernel, que define o deslocamento da onda senoidal na função de Gabor, afetando a posição das listras no padrão do filtro.
+            )
+
+            kernels.append(kernel)
+
+        bank.append(kernels)
+
+    return bank
 
 
 def gabor_energy(gray: np.ndarray, bank: list[list[np.ndarray]]) -> np.ndarray:
@@ -57,13 +92,22 @@ def gabor_energy(gray: np.ndarray, bank: list[list[np.ndarray]]) -> np.ndarray:
     Saída:
         Array (n_orientações, H, W) com as energias.
     """
-    # TODO (Fellype):
-    # 1. Aplicar cada kernel com cv2.filter2D. Se o professor exigir filtragem
-    #    sem funções prontas, reaproveitar a correlate2d do trabalho anterior
-    #    nas imagens estáticas.
-    # 2. Energia = módulo da resposta, suavizado com uma gaussiana grande.
-    # 3. Combinar as 2 escalas, deixando um único mapa por orientação.
-    #    O plano não define como (ex.: soma ou máximo): decidir e justificar.
-    # 4. Gerar a figura com os 4 mapas de energia para o relatório.
-    # 5. Otimizar a velocidade dos filtros (12/12).
-    raise NotImplementedError("gabor_energy: responsável Fellype")
+    if config.ENERGY_BLUR_SIGMA is None:
+        raise ValueError("ENERGY_BLUR_SIGMA não configurado.")
+
+    energies = []
+    for kernels in bank:  # uma lista de kernels (escalas) por orientação
+        scale_energies = []
+        for kernel in kernels: #itera sobre os kernels de Gabor para cada orientação, aplicando cada kernel à imagem cinza e calculando a energia resultante.
+            response = cv2.filter2D(gray, cv2.CV_32F, kernel) # aplica o kernel de Gabor à imagem cinza
+            # energia = módulo da resposta suavizado por uma gaussiana grande
+            energy = cv2.GaussianBlur(
+                np.abs(response), (0, 0), config.ENERGY_BLUR_SIGMA #aplica um desfoque gaussiano à energia calculada, suavizando o mapa de energia resultante para reduzir o ruído e destacar as regiões de interesse na imagem.
+            )
+            scale_energies.append(energy)
+
+        # Máximo entre as escalas: vale a escala cujo λ melhor casa com a
+        # textura, sem diluir a resposta com a escala que não casa.
+        energies.append(np.maximum.reduce(scale_energies))
+
+    return np.stack(energies) #retorna as energias calculadas para cada orientação

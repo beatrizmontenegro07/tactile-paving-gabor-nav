@@ -22,13 +22,13 @@ ORIENTATIONS_DEG = (0, 45, 90, 135)
 
 # TODO (Fellype): medir nas fotos já redimensionadas a distância, em pixels,
 # entre as barras e entre os domos, e testar 2 valores de λ. Ex.: (λ1, λ2).
-LAMBDAS = None
+LAMBDAS = (8, 14) #valor provisório, precisa ser calibrado
 # TODO (Fellype): escolher σ, γ e ψ olhando as fotos.
-SIGMA = None
-GAMMA = None
-PSI = None
+SIGMA = 9.0 #valor provisório, precisa ser calibrado
+GAMMA = 0.5 #valor provisório, precisa ser calibrado
+PSI = 0.0 #valor provisório, precisa ser calibrado
 # TODO (Fellype): σ da gaussiana grande que suaviza os mapas de energia.
-ENERGY_BLUR_SIGMA = None
+ENERGY_BLUR_SIGMA = 16 #valor provisório, precisa ser calibrado
 
 # --- Atributos e classificação por blocos (Etapa 3) ---
 BLOCK_SIZE = 32  # blocos de 32x32 px
