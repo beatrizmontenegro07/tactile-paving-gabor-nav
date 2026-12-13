@@ -47,10 +47,9 @@ THRESHOLDS = {
 # --- Pós-processamento (Etapa 4) ---
 HISTORY_SIZE = 5  # voto da maioria nos últimos 5 quadros
 
-# TODO (Georgiana): tamanho do elemento estruturante (em blocos) e N, o número
-# mínimo de blocos para uma região não ser descartada.
-MORPH_KERNEL_SIZE = None
-MIN_REGION_BLOCKS = None
+# Em blocos. Usar valor ímpar: elemento par desloca a máscara.
+MORPH_KERNEL_SIZE = 3
+MIN_REGION_BLOCKS = 6  # regiões táteis menores que isso são descartadas
 
 # --- Interrupções (Etapa 5) ---
 # TODO (Beatriz): fração mínima de blocos táteis por linha e K, o número de
