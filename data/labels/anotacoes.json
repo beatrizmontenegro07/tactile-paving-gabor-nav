@@ -1,0 +1,162 @@
+{
+ "liepe1_f0000": {"video": "liepe/liepe1.mp4", "quadro": 0, "conjunto": "calibracao", "base": "azul", "poligonos": []},
+ "liepe1_f0225": {"video": "liepe/liepe1.mp4", "quadro": 225, "conjunto": "calibracao", "base": "azul", "poligonos": []},
+ "liepe1_f0336": {"video": "liepe/liepe1.mp4", "quadro": 336, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[0, 564], [576, 564], [576, 685], [0, 685]]},
+  {"classe": "alerta", "pontos": [[236, 52], [413, 52], [426, 230], [227, 225]]}
+ ]},
+ "liepe1_f0375": {"video": "liepe/liepe1.mp4", "quadro": 375, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[0, 470], [372, 648], [482, 696], [576, 730], [576, 895], [450, 830], [325, 770], [0, 625]]},
+  {"classe": "alerta", "pontos": [[560, 215], [576, 180], [576, 300], [530, 290]]}
+ ]},
+ "liepe1_f0450": {"video": "liepe/liepe1.mp4", "quadro": 450, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[0, 714], [77, 685], [182, 624], [576, 447], [576, 561], [250, 737], [125, 791], [0, 864]]},
+  {"classe": "alerta", "pontos": [[0, 115], [48, 125], [90, 163], [109, 234], [0, 263]]},
+  {"classe": "alerta", "pontos": [[451, 27], [576, 0], [576, 163]]}
+ ]},
+ "liepe1_f0525": {"video": "liepe/liepe1.mp4", "quadro": 525, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[211, 419], [444, 419], [451, 653], [468, 791], [182, 776]]}
+ ]},
+ "liepe1_f0675": {"video": "liepe/liepe1.mp4", "quadro": 675, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[0, 599], [576, 599], [576, 726], [0, 726]]}
+ ]},
+ "liepe1_f0750": {"video": "liepe/liepe1.mp4", "quadro": 750, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[0, 495], [355, 559], [480, 576], [576, 591], [576, 724], [474, 691], [330, 676], [0, 634]]}
+ ]},
+ "liepe1_f0975": {"video": "liepe/liepe1.mp4", "quadro": 975, "conjunto": "calibracao", "base": "azul", "poligonos": []},
+ "liepe1_f1275": {"video": "liepe/liepe1.mp4", "quadro": 1275, "conjunto": "calibracao", "base": "azul", "poligonos": []},
+ "liepe1_f1575": {"video": "liepe/liepe1.mp4", "quadro": 1575, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[0, 445], [77, 440], [198, 413], [576, 338], [576, 457], [215, 515], [106, 543], [0, 564]]}
+ ]},
+ "liepe1_f1800": {"video": "liepe/liepe1.mp4", "quadro": 1800, "conjunto": "calibracao", "base": "azul", "poligonos": []},
+ "liepe1_f2025": {"video": "liepe/liepe1.mp4", "quadro": 2025, "conjunto": "calibracao", "base": "azul", "poligonos": []},
+ "liepe1_f2175": {"video": "liepe/liepe1.mp4", "quadro": 2175, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "comum", "pontos": [[0, 0], [326, 0], [326, 54], [202, 58], [192, 250], [177, 413], [167, 672], [0, 797]]}
+ ]},
+ "liepe1_f2292": {"video": "liepe/liepe1.mp4", "quadro": 2292, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "comum", "pontos": [[173, 703], [338, 703], [338, 1023], [144, 1023]]},
+  {"classe": "comum", "pontos": [[0, 0], [134, 0], [0, 86]]}
+ ]},
+ "liepe1_f2400": {"video": "liepe/liepe1.mp4", "quadro": 2400, "conjunto": "calibracao", "base": "azul", "poligonos": [
+  {"classe": "comum", "pontos": [[0, 0], [0, 140], [212, 360], [190, 480], [170, 620], [152, 770], [140, 830], [130, 1023], [0, 1023]]}
+ ]},
+ "liepe2_f0000": {"video": "liepe/liepe2.mp4", "quadro": 0, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "comum", "pontos": [[0, 484], [576, 515], [576, 1023], [0, 1023]]}
+ ]},
+ "liepe2_f0090": {"video": "liepe/liepe2.mp4", "quadro": 90, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "comum", "pontos": [[0, 614], [115, 753], [200, 720], [188, 864], [173, 1023], [0, 1023]]}
+ ]},
+ "liepe2_f0450": {"video": "liepe/liepe2.mp4", "quadro": 450, "conjunto": "teste", "base": "azul", "poligonos": []},
+ "liepe2_f0810": {"video": "liepe/liepe2.mp4", "quadro": 810, "conjunto": "teste", "base": "azul", "poligonos": []},
+ "liepe2_f0990": {"video": "liepe/liepe2.mp4", "quadro": 990, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[346, 636], [576, 829], [432, 1023], [115, 1023], [154, 835], [259, 745]]}
+ ]},
+ "liepe2_f1188": {"video": "liepe/liepe2.mp4", "quadro": 1188, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[29, 480], [296, 407], [330, 515], [374, 634], [234, 678], [111, 716]]}
+ ]},
+ "liepe2_f1440": {"video": "liepe/liepe2.mp4", "quadro": 1440, "conjunto": "teste", "base": "azul", "poligonos": []},
+ "liepe2_f1800": {"video": "liepe/liepe2.mp4", "quadro": 1800, "conjunto": "teste", "base": "azul", "poligonos": []},
+ "liepe2_f2010": {"video": "liepe/liepe2.mp4", "quadro": 2010, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[0, 426], [499, 246], [541, 355], [157, 518], [23, 580], [0, 588]]}
+ ]},
+ "liepe2_f2070": {"video": "liepe/liepe2.mp4", "quadro": 2070, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[235, 182], [340, 0], [470, 50], [165, 545], [576, 700], [576, 930], [455, 875], [300, 800], [0, 670], [0, 535], [180, 268]]}
+ ]},
+ "liepe2_f2160": {"video": "liepe/liepe2.mp4", "quadro": 2160, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[0, 929], [576, 933], [576, 1023], [0, 1023]]}
+ ]},
+ "liepe2_f2340": {"video": "liepe/liepe2.mp4", "quadro": 2340, "conjunto": "teste", "base": "azul", "poligonos": []},
+ "liepe2_f2430": {"video": "liepe/liepe2.mp4", "quadro": 2430, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[0, 586], [215, 582], [346, 582], [576, 586], [576, 728], [355, 730], [205, 730], [0, 732]]},
+  {"classe": "alerta", "pontos": [[119, 10], [227, 10], [227, 0], [330, 0], [336, 250], [109, 255]]}
+ ]},
+ "liepe2_f2535": {"video": "liepe/liepe2.mp4", "quadro": 2535, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[109, 384], [234, 384], [349, 378], [392, 762], [111, 783]]}
+ ]},
+ "liepe2_f2724": {"video": "liepe/liepe2.mp4", "quadro": 2724, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[330, 460], [390, 380], [576, 520], [576, 620], [410, 740], [310, 640], [225, 550], [320, 475]]}
+ ]},
+ "liepe2_f2880": {"video": "liepe/liepe2.mp4", "quadro": 2880, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[60, 420], [327, 372], [355, 488], [390, 620], [252, 648], [105, 685]]}
+ ]},
+ "liepe2_f3150": {"video": "liepe/liepe2.mp4", "quadro": 3150, "conjunto": "teste", "base": "azul", "poligonos": []},
+ "liepe2_f3420": {"video": "liepe/liepe2.mp4", "quadro": 3420, "conjunto": "teste", "base": "azul", "poligonos": [
+  {"classe": "alerta", "pontos": [[35, 660], [190, 628], [330, 600], [395, 905], [240, 940], [65, 960], [55, 810]]},
+  {"classe": "comum", "pontos": [[165, 840], [240, 850], [235, 940], [200, 1023], [0, 1023], [0, 955], [100, 900]]}
+ ]},
+ "piso-desgastado_f0180": {"video": "youtube/piso-desgastado.mp4", "quadro": 180, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[0, 516], [115, 821], [0, 845]]},
+  {"classe": "direcional", "pontos": [[379, 907], [720, 804], [720, 955], [461, 1111]]},
+  {"classe": "alerta", "pontos": [[0, 840], [312, 773], [396, 924], [533, 1279], [0, 1279]]},
+  {"classe": "comum", "pontos": [[0, 1219], [72, 1212], [96, 1279], [0, 1279]]}
+ ]},
+ "piso-desgastado_f0360": {"video": "youtube/piso-desgastado.mp4", "quadro": 360, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[720, 168], [456, 516], [240, 792], [0, 1092], [0, 1279], [180, 1279], [360, 936], [576, 588], [720, 365]]}
+ ]},
+ "piso-desgastado_f0720": {"video": "youtube/piso-desgastado.mp4", "quadro": 720, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[691, 0], [492, 300], [336, 564], [180, 792], [0, 1027], [0, 1279], [149, 1279], [336, 948], [413, 792], [540, 516], [648, 264], [720, 108], [720, 0]]}
+ ]},
+ "piso-desgastado_f0990": {"video": "youtube/piso-desgastado.mp4", "quadro": 990, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[660, 0], [456, 264], [312, 516], [144, 780], [0, 989], [0, 1279], [84, 1279], [288, 804], [468, 492], [600, 216], [701, 0]]}
+ ]},
+ "piso-desgastado_f1500": {"video": "youtube/piso-desgastado.mp4", "quadro": 1500, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[696, 499], [720, 492], [720, 660], [576, 864], [372, 1279], [84, 1279], [312, 912], [516, 684], [648, 516]]},
+  {"classe": "alerta", "pontos": [[588, 396], [624, 379], [720, 432], [713, 480], [689, 509]]}
+ ]},
+ "piso-desgastado_f1530": {"video": "youtube/piso-desgastado.mp4", "quadro": 1530, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[235, 720], [444, 763], [360, 960], [252, 1279], [0, 1279], [120, 1020], [180, 840]]},
+  {"classe": "alerta", "pontos": [[360, 684], [432, 607], [619, 701], [588, 833], [439, 763], [348, 720]]}
+ ]},
+ "piso-desgastado_f1680": {"video": "youtube/piso-desgastado.mp4", "quadro": 1680, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[552, 36], [660, 72], [557, 259], [468, 228]]},
+  {"classe": "alerta", "pontos": [[360, 182], [636, 300], [619, 353], [329, 221]]},
+  {"classe": "alerta", "pontos": [[547, 0], [720, 0], [720, 91], [540, 24]]}
+ ]},
+ "piso-desgastado_f1710": {"video": "youtube/piso-desgastado.mp4", "quadro": 1710, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[432, 60], [533, 91], [384, 413], [252, 360]]},
+  {"classe": "direcional", "pontos": [[629, 67], [720, 91], [720, 120], [619, 101]]},
+  {"classe": "alerta", "pontos": [[120, 317], [492, 451], [463, 552], [65, 384]]},
+  {"classe": "alerta", "pontos": [[396, 0], [636, 24], [612, 115], [379, 36]]}
+ ]},
+ "piso-desgastado_f1740": {"video": "youtube/piso-desgastado.mp4", "quadro": 1740, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[509, 180], [600, 221], [300, 756], [144, 672]]},
+  {"classe": "direcional", "pontos": [[240, 0], [348, 0], [533, 60], [492, 101]]},
+  {"classe": "direcional", "pontos": [[660, 0], [713, 0], [684, 101], [600, 67]]},
+  {"classe": "alerta", "pontos": [[0, 612], [449, 845], [384, 1020], [0, 828]]},
+  {"classe": "alerta", "pontos": [[516, 36], [720, 120], [720, 264], [427, 132]]}
+ ]},
+ "piso-desgastado_f1800": {"video": "youtube/piso-desgastado.mp4", "quadro": 1800, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[187, 869], [348, 948], [211, 1279], [0, 1279], [0, 1140]]},
+  {"classe": "direcional", "pontos": [[720, 0], [720, 149], [540, 571], [413, 504], [600, 192]]},
+  {"classe": "direcional", "pontos": [[629, 749], [720, 792], [720, 936], [588, 888]]},
+  {"classe": "direcional", "pontos": [[0, 451], [60, 468], [48, 516], [0, 533]]},
+  {"classe": "alerta", "pontos": [[283, 449], [660, 629], [516, 1037], [36, 804], [144, 696], [240, 648], [216, 528]]}
+ ]},
+ "piso-desgastado_f2430": {"video": "youtube/piso-desgastado.mp4", "quadro": 2430, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[720, 163], [720, 252], [516, 648], [228, 1279], [0, 1279], [144, 1056], [432, 600], [660, 216]]}
+ ]},
+ "piso-desgastado_f2520": {"video": "youtube/piso-desgastado.mp4", "quadro": 2520, "conjunto": "youtube", "base": "nenhuma", "poligonos": []},
+ "piso_f0072": {"video": "youtube/piso.mp4", "quadro": 72, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[65, 0], [170, 0], [235, 153], [307, 340], [352, 469], [352, 639], [268, 639], [211, 458], [129, 211]]},
+  {"classe": "comum", "pontos": [[268, 516], [287, 487], [352, 483], [352, 551], [282, 549]]}
+ ]},
+ "piso_f0216": {"video": "youtube/piso.mp4", "quadro": 216, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[76, 0], [100, 0], [170, 170], [235, 387], [311, 639], [182, 639], [129, 340], [100, 141]]}
+ ]},
+ "piso_f0432": {"video": "youtube/piso.mp4", "quadro": 432, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[135, 0], [258, 0], [299, 129], [340, 270], [352, 352], [352, 639], [317, 639], [252, 399], [211, 211], [182, 94]]},
+  {"classe": "comum", "pontos": [[282, 399], [340, 393], [340, 516], [299, 528], [282, 493]]}
+ ]},
+ "piso_f0504": {"video": "youtube/piso.mp4", "quadro": 504, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[164, 0], [211, 0], [252, 129], [340, 340], [352, 387], [352, 639], [287, 639], [264, 563], [229, 340], [194, 141]]},
+  {"classe": "alerta", "pontos": [[191, 141], [252, 129], [326, 340], [229, 348]]}
+ ]},
+ "piso_f0540": {"video": "youtube/piso.mp4", "quadro": 540, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[100, 0], [147, 0], [217, 153], [147, 194], [111, 106]]},
+  {"classe": "alerta", "pontos": [[143, 197], [214, 158], [293, 293], [352, 399], [352, 639], [340, 639], [272, 516], [223, 387]]},
+  {"classe": "comum", "pontos": [[268, 528], [317, 522], [352, 610], [352, 639], [293, 639]]}
+ ]},
+ "piso_f0684": {"video": "youtube/piso.mp4", "quadro": 684, "conjunto": "youtube", "base": "nenhuma", "poligonos": [
+  {"classe": "direcional", "pontos": [[162, 0], [235, 0], [293, 153], [352, 305], [352, 639], [307, 639], [264, 493], [217, 293], [194, 129]]}
+ ]}
+}
