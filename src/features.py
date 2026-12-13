@@ -50,6 +50,9 @@ def block_features(energy: np.ndarray, size: int) -> dict[str, np.ndarray]:
     # Energia total = soma das orientações
     total = mean_energy.sum(axis=0)
 
+    # Energia relativa ao próprio quadro: divide pela mediana dos blocos
+    total = total / max(np.median(total), config.ANISOTROPY_EPS)  # evita dividir por 0
+
     # Anisotropia: maior energia (E_max) dividida pela menor (E_min)
     e_max = mean_energy.max(axis=0)
     e_min = mean_energy.min(axis=0)
