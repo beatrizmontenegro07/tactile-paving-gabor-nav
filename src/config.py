@@ -15,10 +15,9 @@ ALERTA = 2
 FRAME_WIDTH = 480  # largura fixa em px; reduzir para 320 se não atingir 10 FPS
 ROI_START = 0.5  # a região de interesse é a metade inferior do quadro
 
-# TODO (Georgiana): definir os parâmetros do CLAHE e da suavização leve.
-CLAHE_CLIP_LIMIT = None
-CLAHE_GRID_SIZE = None
-BLUR_SIGMA = None
+CLAHE_CLIP_LIMIT = 2.0
+CLAHE_GRID_SIZE = (8, 8)
+BLUR_SIGMA = 1.0
 
 # --- Banco de Gabor (Etapa 2): 4 orientações x 2 escalas ---
 ORIENTATIONS_DEG = (0, 45, 90, 135)
