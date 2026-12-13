@@ -2,8 +2,6 @@
 
 Responsável: Beatriz (λ e σ são escolhidos por Fellype).
 
-Todos os parâmetros ficam aqui, nunca soltos no código.
-Valores None ainda precisam ser definidos ou calibrados pelo grupo.
 """
 
 # --- Rótulos das classes ---
@@ -52,24 +50,16 @@ MORPH_KERNEL_SIZE = 3
 MIN_REGION_BLOCKS = 6  # regiões táteis menores que isso são descartadas
 
 # --- Interrupções (Etapa 5) ---
-# TODO (Beatriz): fração mínima de blocos táteis por linha e K, o número de
-# linhas seguidas abaixo dela que caracteriza uma interrupção.
-#    Valores iniciais, a ajustar nos vídeos.
-MIN_TACTILE_FRACTION = 0.5
-GAP_MIN_ROWS = 2
-# Uma coluna (no sentido da trilha) faz parte da trilha quando tem piso tátil
-# em pelo menos esta fração das linhas que a coluna mais ocupada tem.
+MIN_TACTILE_FRACTION = 0.5 #fração mínima de blocos táteis por linha
+GAP_MIN_ROWS = 3 #numero de linhas seguidades que caracteriza uma interrupção
 TRAIL_COLUMN_OCCUPANCY = 0.5
 
-# --- Degraus (Etapa 6, extra) ---
+# --- Degraus (Etapa 6) ---
 STEP_BLUR_SIGMA = 3.0  # suaviza mais que a Etapa 1: o degrau é uma borda grande
 STEP_PEAK_THRESHOLD = 0.15  # força mínima da borda (resposta do Sobel)
 STEP_ROW_TOLERANCE = 5  # px que a borda pode variar em torno da linha
-# O degrau raramente aparece na horizontal: a projeção é repetida inclinada
 STEP_ANGLES_DEG = tuple(range(-30, 31, 5))
 STEP_MIN_WIDTH_FRACTION = 0.55  # fração da largura que a borda atravessa
-# Quadros seguidos para sinalizar "possível degrau" (8 = 0,27 s a 30 fps). Se o
-# laço de vídeo pular quadros, reduzir na mesma proporção.
 STEP_MIN_FRAMES = 8
 
 # --- Tempo real (Etapa 7) ---
