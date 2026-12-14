@@ -9,10 +9,12 @@ Uso:
 """
 
 import argparse
+import subprocess
 import time
 from pathlib import Path
 
 import cv2
+import imageio_ffmpeg
 import numpy as np
 
 from src import config
@@ -24,7 +26,8 @@ from src.preprocessing import preprocess, resize_to_width
 from src.steps import confirm_step, detect_step
 from src.track import find_gaps, trail_orientation
 
-OUTPUT_DIR = Path("outputs/videos")
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT_DIR = ROOT / "outputs" / "videos"  # vale de qualquer pasta (ex.: notebooks/)
 
 # Cor de cada classe na sobreposição (calçada comum não é pintada)
 CLASS_COLORS = {
@@ -95,6 +98,23 @@ def draw_overlay(
     return out
 
 
+def to_h264(src: Path, dst: Path) -> None:
+    """Converte o vídeo para H.264, que abre no VS Code, no navegador e no celular.
+
+    O cv2.VideoWriter só grava mp4v, que muitos players não reproduzem.
+    Usa o ffmpeg que vem com o pacote imageio-ffmpeg.
+    """
+    command = [
+        imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
+        "-i", str(src),
+        "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",  # H.264 exige lados pares
+        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23",
+        "-movflags", "+faststart",
+        str(dst),
+    ]
+    subprocess.run(command, check=True)
+
+
 def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
     """Executa o pipeline completo, quadro a quadro.
 
@@ -106,23 +126,6 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
         Janela com a sobreposição e vídeo salvo em outputs/videos/.
         Retorna o FPS médio do processamento, para a tabela do relatório.
     """
-    # TODO (Beatriz):
-    # 1. Abrir a fonte com cv2.VideoCapture e montar o banco de Gabor uma
-    #    única vez, antes do laço.
-    # 2. Para cada quadro, executar as etapas 1 a 6:
-    #      preprocess -> gabor_energy -> block_features -> classify_blocks
-    #      -> clean_mask -> find_gaps, e detect_step como ramo extra.
-    # 3. Guardar os rótulos dos últimos quadros para clean_mask.
-    # 4. Desenhar a sobreposição: verde = direcional, amarelo = alerta,
-    #    vermelho = interrupção, azul = possível degrau.
-    # 5. Medir e escrever o FPS no quadro. Meta: pelo menos 10 FPS a 480 px;
-    #    se não atingir, usar 320 px ou processar 1 a cada 2 quadros.
-    # 6. Mostrar a janela e salvar o vídeo de demonstração, que é a reserva
-    #    caso a demo ao vivo falhe.
-    # TODO (Georgiana): integrar os degraus (13/12), sinalizando "possível
-    #    degrau" só após config.STEP_MIN_FRAMES quadros seguidos.
-
-    # abre o video
     capture = cv2.VideoCapture(int(source) if source.isdigit() else source)
     if not capture.isOpened():
         raise IOError(f"Não foi possível abrir o vídeo: {source}")
@@ -135,6 +138,7 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
     output_dir.mkdir(parents=True, exist_ok=True)
     name = Path(source).stem if Path(source).exists() else "camera"
     output_path = output_dir / f"{name}_resultado.mp4"
+    raw_path = output_dir / f"{name}_resultado_mp4v.mp4"  # convertido no fim
     writer = None  # criado no primeiro quadro, quando o tamanho é conhecido
 
     history = []  # rótulos dos últimos quadros, para o voto em clean_mask
@@ -188,7 +192,7 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
         if writer is None:
             height, width = out.shape[:2]
             fourcc = cv2.VideoWriter_fourcc(*"mp4v")
-            writer = cv2.VideoWriter(str(output_path), fourcc, video_fps, (width, height))
+            writer = cv2.VideoWriter(str(raw_path), fourcc, video_fps, (width, height))
         writer.write(out)
 
         if show:
@@ -200,6 +204,8 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
     capture.release()
     if writer is not None:
         writer.release()
+        to_h264(raw_path, output_path)
+        raw_path.unlink()
     if show:
         cv2.destroyAllWindows()
 
