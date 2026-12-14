@@ -20,7 +20,7 @@ from src.spectrum import power_spectrum
 from src.track import find_gaps, trail_orientation
 
 CLASS_NAMES = ["Comum", "Direcional", "Alerta"]  # rótulos 0, 1 e 2
-IMAGES_DIR = Path("outputs/images")
+IMAGES_DIR = Path(__file__).resolve().parent.parent / "outputs" / "images"
 
 
 def plot_energy_anisotropy(
