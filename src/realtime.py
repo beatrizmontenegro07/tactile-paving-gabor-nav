@@ -119,8 +119,6 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
     #    se não atingir, usar 320 px ou processar 1 a cada 2 quadros.
     # 6. Mostrar a janela e salvar o vídeo de demonstração, que é a reserva
     #    caso a demo ao vivo falhe.
-    # TODO (Georgiana): integrar os degraus (13/12), sinalizando "possível
-    #    degrau" só após config.STEP_MIN_FRAMES quadros seguidos.
 
     # abre o video
     capture = cv2.VideoCapture(int(source) if source.isdigit() else source)
