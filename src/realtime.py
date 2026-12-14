@@ -151,8 +151,13 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
         # etapas do pipeline 
         gray, roi = preprocess(frame) 
         r0, r1, c0, c1 = roi
-        energy = gabor_energy(gray, bank)
-        energy = energy[:, r0:r1, c0:c1]
+        # Gabor só na região de interesse, com margem para a borda do filtro e
+        # do desfoque não alterar a energia dentro dela (bem mais rápido)
+        m = int(3 * config.SIGMA) + int(3 * config.ENERGY_BLUR_SIGMA) + 1
+        R0, C0 = max(r0 - m, 0), max(c0 - m, 0)
+        R1, C1 = min(r1 + m, gray.shape[0]), min(c1 + m, gray.shape[1])
+        energy = gabor_energy(gray[R0:R1, C0:C1], bank)
+        energy = energy[:, r0 - R0 : r1 - R0, c0 - C0 : c1 - C0]
         features = block_features(energy, config.BLOCK_SIZE) 
         labels = classify_blocks(features, config.THRESHOLDS)
         cleaned = clean_mask(labels, history) 
