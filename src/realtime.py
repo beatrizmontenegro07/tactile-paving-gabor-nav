@@ -11,6 +11,7 @@ Uso:
 import argparse
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import cv2
@@ -61,19 +62,15 @@ def draw_overlay(
     r0, r1, c0, c1 = roi
     size = config.BLOCK_SIZE
 
-    # 1. Pinta os blocos táteis com transparência: monta uma camada colorida,
-    #    mistura com a imagem e copia o resultado só onde há piso tátil.
-    #    Tudo é feito só na região de interesse, que é onde há blocos.
+    # 1. Pinta os blocos táteis com transparência: mistura a cor da classe com a
+    #    imagem, só nos blocos onde há piso tátil.
     region = out[r0:r1, c0:c1]  # é uma "janela" de out: alterar region altera out
-    layer = region.copy()
-    painted = np.zeros(region.shape[:2], dtype=bool)
     for (row, col), label in np.ndenumerate(labels):
         if label in CLASS_COLORS:
             y, x = row * size, col * size
-            layer[y : y + size, x : x + size] = CLASS_COLORS[label]
-            painted[y : y + size, x : x + size] = True
-    blended = cv2.addWeighted(layer, 0.4, region, 0.6, 0)
-    region[painted] = blended[painted]
+            block = region[y : y + size, x : x + size]
+            color = np.full_like(block, CLASS_COLORS[label])
+            block[:] = cv2.addWeighted(color, 0.4, block, 0.6, 0)
 
     # 2. Linha fina marcando o início da região de interesse
     cv2.line(out, (0, r0), (out.shape[1], r0), (255, 255, 255), 1)
@@ -96,6 +93,45 @@ def draw_overlay(
     cv2.putText(out, text, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 4)
     cv2.putText(out, text, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
     return out
+
+
+def roi_energy(
+    gray: np.ndarray, roi: tuple[int, int, int, int], bank: list[list[np.ndarray]]
+) -> np.ndarray:
+    """Energia do Gabor só na região de interesse, reduzida por config.ENERGY_STEP.
+
+    O recorte leva uma margem, para a borda do filtro e do desfoque não alterar a
+    energia dentro da região, e é alinhado a ENERGY_STEP, para a grade de blocos
+    começar exatamente no início da região.
+
+    Entrada:
+        gray, roi: saídas de preprocess.
+        bank: banco de kernels criado por build_bank.
+    Saída:
+        Array (n_orientações, altura, largura) da região, em que cada bloco ocupa
+        config.BLOCK_SIZE // config.ENERGY_STEP pontos de lado.
+    """
+    step = config.ENERGY_STEP
+    if config.BLOCK_SIZE % step:
+        raise ValueError("config.ENERGY_STEP deve dividir config.BLOCK_SIZE.")
+    r0, r1, c0, c1 = roi
+    margin = int(3 * config.SIGMA) + int(3 * config.ENERGY_BLUR_SIGMA) + 1
+    margin = -(-margin // step) * step  # arredonda para cima
+
+    # Início: recua em múltiplos de step. Fim: descarta a sobra menor que step
+    top = r0 - min(margin, r0 // step * step)
+    left = c0 - min(margin, c0 // step * step)
+    height = (min(r1 + margin, gray.shape[0]) - top) // step * step
+    width = (min(c1 + margin, gray.shape[1]) - left) // step * step
+
+    energy = gabor_energy(
+        gray[top : top + height, left : left + width], bank, step=step
+    )
+    return energy[
+        :,
+        (r0 - top) // step : (r1 - top) // step,
+        (c0 - left) // step : (c1 - left) // step,
+    ]
 
 
 def to_h264(src: Path, dst: Path) -> None:
@@ -145,6 +181,8 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
     step_rows = []  # saídas de detect_step dos últimos quadros
     frame_times = []  # tempo de processamento de cada quadro, em segundos
     fps = 0.0
+    # Thread extra: o degrau não depende do Gabor, então os dois rodam juntos
+    step_pool = ThreadPoolExecutor(max_workers=1)
 
     while True:
         ok, frame = capture.read()
@@ -154,15 +192,9 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
 
         # etapas do pipeline 
         gray, roi = preprocess(frame) 
-        r0, r1, c0, c1 = roi
-        # Gabor só na região de interesse, com margem para a borda do filtro e
-        # do desfoque não alterar a energia dentro dela (bem mais rápido)
-        m = int(3 * config.SIGMA) + int(3 * config.ENERGY_BLUR_SIGMA) + 1
-        R0, C0 = max(r0 - m, 0), max(c0 - m, 0)
-        R1, C1 = min(r1 + m, gray.shape[0]), min(c1 + m, gray.shape[1])
-        energy = gabor_energy(gray[R0:R1, C0:C1], bank)
-        energy = energy[:, r0 - R0 : r1 - R0, c0 - C0 : c1 - C0]
-        features = block_features(energy, config.BLOCK_SIZE) 
+        step_task = step_pool.submit(detect_step, gray)  # resultado lido adiante
+        energy = roi_energy(gray, roi, bank)
+        features = block_features(energy, config.BLOCK_SIZE // config.ENERGY_STEP)
         labels = classify_blocks(features, config.THRESHOLDS)
         cleaned = clean_mask(labels, history) 
 
@@ -175,7 +207,7 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
         gaps = find_gaps(cleaned, theta) if theta is not None else []
         
         # degraus
-        step_rows.append(detect_step(gray))
+        step_rows.append(step_task.result())
         step_rows = step_rows[-config.STEP_MIN_FRAMES :]
         step_row = step_rows[-1] if confirm_step(step_rows) else None
 
@@ -201,6 +233,7 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
             if key in (ord("q"), 27):  # q ou Esc
                 break
 
+    step_pool.shutdown()
     capture.release()
     if writer is not None:
         writer.release()

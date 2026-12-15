@@ -211,6 +211,25 @@ class TestGaborEnergy(unittest.TestCase):
             with self.assertRaises(ValueError):
                 gabor_energy(gray, build_bank())
 
+    def test_reducao_diminui_o_mapa_e_mantem_a_energia(self):
+        # Cada ponto do mapa reduzido vale cerca da média de 8x8 px do mapa cheio
+        gray = np.random.default_rng(0).uniform(0, 1, (160, 160)).astype(np.float32)
+        bank = build_bank()
+
+        full = gabor_energy(gray, bank)
+        reduced = gabor_energy(gray, bank, step=8)
+
+        self.assertEqual(reduced.shape, (len(config.ORIENTATIONS_DEG), 20, 20))
+        means = full.reshape(-1, 20, 8, 20, 8).mean(axis=(2, 4))
+        np.testing.assert_allclose(reduced, means, rtol=0.05)
+
+    def test_erro_quando_a_reducao_nao_divide_a_imagem(self):
+        gray = np.ones((20, 24), dtype=np.float32)
+        for step in (0, 8):
+            with self.subTest(step=step):
+                with self.assertRaises(ValueError):
+                    gabor_energy(gray, build_bank(), step=step)
+
     def test_nao_altera_imagem_nem_banco(self):
         rng = np.random.default_rng(0)
         gray = rng.uniform(0, 1, (20, 20)).astype(np.float32)

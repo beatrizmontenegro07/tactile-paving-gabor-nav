@@ -21,6 +21,9 @@ SIGMA = 9.0 #valor provisório, precisa ser calibrado
 GAMMA = 0.5 #valor provisório, precisa ser calibrado
 PSI = 0.0 #valor provisório, precisa ser calibrado
 ENERGY_BLUR_SIGMA = 16 #valor provisório, precisa ser calibrado
+# Redução dos mapas de energia no tempo real, em px. Deve dividir BLOCK_SIZE.
+# A energia vira média por bloco de 32 px, então não precisa de resolução cheia.
+ENERGY_STEP = 8
 
 # --- Atributos e classificação por blocos (Etapa 3) ---
 BLOCK_SIZE = 32  # blocos de 32x32 px
@@ -54,6 +57,7 @@ STEP_MIN_FRAMES = 8
 
 # --- Tempo real (Etapa 7) ---
 TARGET_FPS = 10  # meta mínima a 480 px de largura
+GABOR_THREADS = 4  # filtros do banco calculados ao mesmo tempo
 
 # Cores da sobreposição, em BGR (padrão do OpenCV)
 COLOR_DIRECIONAL = (0, 255, 0)  # verde

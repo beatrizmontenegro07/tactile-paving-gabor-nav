@@ -17,18 +17,21 @@ import numpy as np
 
 from src import config
 from src import realtime
-from src.realtime import draw_overlay, run
+from src.features import block_features
+from src.gabor import build_bank, gabor_energy
+from src.preprocessing import roi_bounds
+from src.realtime import draw_overlay, roi_energy, run
 
 SIZE = config.BLOCK_SIZE
 FAKE_THRESHOLDS = {"energy": 1.0, "anisotropy": 3.0}
 
 
-def fake_gabor_energy(gray, bank):
+def fake_gabor_energy(gray, bank, step=1):
     """Energia falsa: uma faixa vertical de "piso direcional" no meio."""
     h, w = gray.shape
     energy = np.full((len(config.ORIENTATIONS_DEG), h, w), 0.1, dtype=np.float32)
     energy[0, :, w // 2 - 2 * SIZE : w // 2 + 2 * SIZE] = 5.0  # só 0° forte
-    return energy
+    return energy[:, ::step, ::step]
 
 
 def write_video(path, n_frames, width=576, height=1024):
@@ -97,6 +100,49 @@ class TestDrawOverlay(unittest.TestCase):
         labels = np.ones((3, 5), np.uint8)
         draw_overlay(self.image, labels, self.roi, [(0, 0)], 150, 10.0)
         np.testing.assert_array_equal(self.image, copia)
+
+
+class TestRoiEnergy(unittest.TestCase):
+    """Energia reduzida da região de interesse, usada no tempo real."""
+
+    def setUp(self):
+        # Listras verticais à esquerda e chão liso à direita, com ruído leve
+        rng = np.random.default_rng(0)
+        gray = rng.uniform(0.45, 0.55, (853, 480)).astype(np.float32)
+        stripes = 0.3 * np.sin(2 * np.pi * np.arange(240) / 14)
+        gray[:, :240] += stripes.astype(np.float32)
+        self.gray = gray
+        self.roi = roi_bounds(gray.shape)
+        self.bank = build_bank()
+        self.size = SIZE // config.ENERGY_STEP
+
+    def test_grade_tem_o_mesmo_formato_da_resolucao_cheia(self):
+        # 853 e 849 não são múltiplos de ENERGY_STEP
+        for height in (853, 849, 270):
+            with self.subTest(height=height):
+                gray = self.gray[:height]
+                r0, r1, c0, c1 = roi = roi_bounds(gray.shape)
+                grid = block_features(roi_energy(gray, roi, self.bank), self.size)
+                expected = ((r1 - r0) // SIZE, (c1 - c0) // SIZE)
+                self.assertEqual(grid["energy"].shape, expected)
+
+    def test_atributos_proximos_da_resolucao_cheia(self):
+        r0, r1, c0, c1 = self.roi
+        full = block_features(
+            gabor_energy(self.gray, self.bank)[:, r0:r1, c0:c1], SIZE
+        )
+        reduced = block_features(
+            roi_energy(self.gray, self.roi, self.bank), self.size
+        )
+        np.testing.assert_allclose(reduced["energy"], full["energy"], rtol=0.05)
+        np.testing.assert_array_equal(
+            reduced["orientation"][:, :6], full["orientation"][:, :6]
+        )
+
+    def test_erro_quando_a_reducao_nao_divide_o_bloco(self):
+        with mock.patch.object(config, "ENERGY_STEP", 5):
+            with self.assertRaises(ValueError):
+                roi_energy(self.gray, self.roi, self.bank)
 
 
 class TestRun(unittest.TestCase):

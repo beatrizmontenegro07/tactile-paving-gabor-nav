@@ -3,10 +3,15 @@
 Responsável: Fellype
 """
 
+from concurrent.futures import ThreadPoolExecutor
+
 import numpy as np
 import cv2
 
 from src import config
+
+# Criado uma única vez: abrir threads a cada quadro custaria tempo
+_POOL = ThreadPoolExecutor(max_workers=config.GABOR_THREADS)
 
 
 def gabor_kernel(
@@ -85,29 +90,57 @@ def build_bank() -> list[list[np.ndarray]]:
     return bank
 
 
-def gabor_energy(gray: np.ndarray, bank: list[list[np.ndarray]]) -> np.ndarray:
+def _kernel_energy(gray: np.ndarray, kernel: np.ndarray, step: int) -> np.ndarray:
+    """Energia de um único kernel: módulo da resposta, suavizado."""
+    response = cv2.filter2D(gray, cv2.CV_32F, kernel) # aplica o kernel de Gabor à imagem cinza
+    magnitude = np.abs(response)
+    border = cv2.BORDER_DEFAULT
+    if step > 1:
+        # Média de cada quadrado de step x step px. O filtro já rodou em resolução
+        # cheia, então nenhum detalhe das barras e dos domos se perde aqui
+        h, w = magnitude.shape
+        magnitude = cv2.resize(
+            magnitude, (w // step, h // step), interpolation=cv2.INTER_AREA
+        )
+        # O espelhamento padrão pula o ponto da borda. Aqui ele vale step px, e
+        # pulá-lo alteraria a energia dos blocos do canto da imagem
+        border = cv2.BORDER_REFLECT
+    # energia = módulo da resposta suavizado por uma gaussiana grande, para reduzir
+    # o ruído e destacar as regiões. O σ acompanha a redução do mapa
+    sigma = config.ENERGY_BLUR_SIGMA / step
+    return cv2.GaussianBlur(magnitude, (0, 0), sigma, borderType=border)
+
+
+def gabor_energy(
+    gray: np.ndarray, bank: list[list[np.ndarray]], step: int = 1
+) -> np.ndarray:
     """Calcula o mapa de energia de cada orientação.
 
     Entrada:
         gray: imagem cinza float32 em [0, 1].
         bank: banco de kernels criado por build_bank.
+        step: redução dos mapas de energia. Com 1, saem no tamanho de gray. Com
+            8, cada ponto resume 8x8 px, e o desfoque, que é a parte mais lenta,
+            fica bem mais rápido. H e W devem ser múltiplos de step.
     Saída:
-        Array (n_orientações, H, W) com as energias.
+        Array (n_orientações, H / step, W / step) com as energias.
     """
     if config.ENERGY_BLUR_SIGMA is None:
         raise ValueError("ENERGY_BLUR_SIGMA não configurado.")
+    if step < 1 or gray.shape[0] % step or gray.shape[1] % step:
+        raise ValueError(
+            f"step deve ser positivo e dividir a imagem {gray.shape}, recebeu {step}."
+        )
+
+    # Os kernels são independentes entre si, então rodam em paralelo
+    tasks = [
+        [_POOL.submit(_kernel_energy, gray, kernel, step) for kernel in kernels]
+        for kernels in bank  # uma lista de kernels (escalas) por orientação
+    ]
 
     energies = []
-    for kernels in bank:  # uma lista de kernels (escalas) por orientação
-        scale_energies = []
-        for kernel in kernels: #itera sobre os kernels de Gabor para cada orientação, aplicando cada kernel à imagem cinza e calculando a energia resultante.
-            response = cv2.filter2D(gray, cv2.CV_32F, kernel) # aplica o kernel de Gabor à imagem cinza
-            # energia = módulo da resposta suavizado por uma gaussiana grande
-            energy = cv2.GaussianBlur(
-                np.abs(response), (0, 0), config.ENERGY_BLUR_SIGMA #aplica um desfoque gaussiano à energia calculada, suavizando o mapa de energia resultante para reduzir o ruído e destacar as regiões de interesse na imagem.
-            )
-            scale_energies.append(energy)
-
+    for scale_tasks in tasks:
+        scale_energies = [task.result() for task in scale_tasks]
         # Máximo entre as escalas: vale a escala cujo λ melhor casa com a
         # textura, sem diluir a resposta com a escala que não casa.
         energies.append(np.maximum.reduce(scale_energies))
