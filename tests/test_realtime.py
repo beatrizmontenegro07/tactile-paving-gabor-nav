@@ -220,6 +220,41 @@ class TestRun(unittest.TestCase):
         self.assertEqual(shown, [[]] * 6 + [gap] * 2)
         self.assertEqual(alerts, [False] * 6 + [True] * 2)
 
+    def test_fps_escrito_nao_passa_da_taxa_do_video(self):
+        video = self.tmp / "teste.mp4"
+        write_video(video, n_frames=4)
+        capture = cv2.VideoCapture(str(video))
+        video_fps = capture.get(cv2.CAP_PROP_FPS)
+        capture.release()
+        with mock.patch.object(realtime, "draw_overlay", wraps=draw_overlay) as draw:
+            run(str(video), show=False, output_dir=self.tmp)
+
+        for call in draw.call_args_list:
+            self.assertLessEqual(call.args[5], video_fps)
+
+    def test_janela_respeita_a_taxa_do_video(self):
+        video = self.tmp / "teste.mp4"
+        write_video(video, n_frames=3)
+        with mock.patch.object(cv2, "imshow"), \
+                mock.patch.object(cv2, "destroyAllWindows"), \
+                mock.patch.object(cv2, "waitKey", return_value=-1) as wait, \
+                mock.patch.object(realtime.time, "perf_counter", side_effect=range(100)):
+            run(str(video), show=True, output_dir=self.tmp)
+        # Relógio falso de 1 s por leitura: quadro atrasado, espera mínima
+        self.assertEqual([call.args[0] for call in wait.call_args_list], [1] * 3)
+
+        ticks = (i * 1e-6 for i in range(100))
+        with mock.patch.object(cv2, "imshow"), \
+                mock.patch.object(cv2, "destroyAllWindows"), \
+                mock.patch.object(cv2, "waitKey", return_value=-1) as wait, \
+                mock.patch.object(realtime.time, "perf_counter", side_effect=ticks):
+            run(str(video), show=True, output_dir=self.tmp)
+        # Processamento quase instantâneo: espera o tempo inteiro do quadro
+        capture = cv2.VideoCapture(str(video))
+        expected = round(1000 / capture.get(cv2.CAP_PROP_FPS))
+        capture.release()
+        self.assertEqual([call.args[0] for call in wait.call_args_list], [expected] * 3)
+
     def test_video_inexistente(self):
         with self.assertRaises(IOError):
             run(str(self.tmp / "nao_existe.mp4"), show=False, output_dir=self.tmp)

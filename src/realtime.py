@@ -181,7 +181,8 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
 
     # Arquivo de saída
     output_dir.mkdir(parents=True, exist_ok=True)
-    name = Path(source).stem if Path(source).exists() else "camera"
+    is_file = Path(source).exists()
+    name = Path(source).stem if is_file else "camera"
     output_path = output_dir / f"{name}_resultado.mp4"
     raw_path = output_dir / f"{name}_resultado_mp4v.mp4"  # convertido no fim
     writer = None  # criado no primeiro quadro, quando o tamanho é conhecido
@@ -195,6 +196,7 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
     step_pool = ThreadPoolExecutor(max_workers=1)
 
     while True:
+        frame_start = time.perf_counter()
         ok, frame = capture.read()
         if not ok:
             break  # fim do vídeo 
@@ -234,7 +236,12 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
         # sobreposição do frame com blocos coloridos
         image = resize_to_width(frame, config.FRAME_WIDTH)
         shown_gaps = gaps if gap_alert else []  # só marca falhas com aviso ativo
-        out = draw_overlay(image, cleaned, roi, shown_gaps, step_row, fps, gap_alert)
+        # O processamento pode ser mais rápido que o vídeo: na tela vale a taxa do
+        # vídeo. A velocidade medida sai no FPS médio, no fim
+        shown_fps = min(fps, video_fps)
+        out = draw_overlay(
+            image, cleaned, roi, shown_gaps, step_row, shown_fps, gap_alert
+        )
 
         # salvar e mostrar
         if writer is None:
@@ -245,7 +252,11 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
 
         if show:
             cv2.imshow("Piso tatil", out)
-            key = cv2.waitKey(1) & 0xFF
+            wait_ms = 1
+            if is_file:  # espera o tempo do quadro, para o vídeo não passar acelerado
+                spent = time.perf_counter() - frame_start
+                wait_ms = max(1, round(1000 * (1 / video_fps - spent)))
+            key = cv2.waitKey(wait_ms) & 0xFF
             if key in (ord("q"), 27):  # q ou Esc
                 break
 
