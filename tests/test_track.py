@@ -14,7 +14,7 @@ from unittest import mock
 import numpy as np
 
 from src import config
-from src.track import find_gaps, largest_region, trail_orientation
+from src.track import confirm_gaps, find_gaps, largest_region, trail_orientation
 
 CODES = {".": config.COMUM, "D": config.DIRECIONAL, "A": config.ALERTA}
 
@@ -341,6 +341,41 @@ class TestAuxiliares(TrackTestCase):
     def test_orientacao_formatos_diferentes(self):
         with self.assertRaises(ValueError):
             trail_orientation(grid(".D."), np.zeros((2, 3)))
+
+
+class TestConfirmGaps(unittest.TestCase):
+    """O aviso só sai depois de vários quadros seguidos com interrupção."""
+
+    def setUp(self):
+        for name, value in (("GAP_CONFIRM_FRAMES", 5), ("GAP_HOLD_FRAMES", 3)):
+            patch = mock.patch.object(config, name, value)
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def active(self, frames):
+        """Aviso quadro a quadro. Em frames, X = com interrupção, . = sem."""
+        history = [[(1, 7)] if ch == "X" else [] for ch in frames]
+        return "".join(
+            "S" if confirm_gaps(history[: i + 1]) else "-" for i in range(len(history))
+        )
+
+    def test_sem_historico(self):
+        self.assertFalse(confirm_gaps([]))
+
+    def test_menos_quadros_que_o_minimo(self):
+        self.assertEqual(self.active("XXXX"), "----")
+
+    def test_confirma_no_quinto_quadro_seguido(self):
+        self.assertEqual(self.active("XXXXX"), "----S")
+
+    def test_falha_no_meio_recomeca_a_contagem(self):
+        self.assertEqual(self.active("XXXX.XXXX"), "---------")
+
+    def test_aviso_continua_e_depois_some(self):
+        self.assertEqual(self.active("XXXXX....."), "----SSSS--")
+
+    def test_aviso_dura_enquanto_a_interrupcao_aparece(self):
+        self.assertEqual(self.active("X" * 12), "----" + "S" * 8)
 
 
 if __name__ == "__main__":

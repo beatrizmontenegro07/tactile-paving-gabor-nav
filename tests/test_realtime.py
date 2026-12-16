@@ -101,6 +101,17 @@ class TestDrawOverlay(unittest.TestCase):
         draw_overlay(self.image, labels, self.roi, [(0, 0)], 150, 10.0)
         np.testing.assert_array_equal(self.image, copia)
 
+    def test_aviso_de_interrupcao_aparece_no_topo(self):
+        labels = np.zeros((4, 5), dtype=np.uint8)
+        roi = (SIZE * 2, SIZE * 6, 0, SIZE * 5)
+        image = np.full((SIZE * 6, SIZE * 5, 3), 128, dtype=np.uint8)
+        red = np.array(config.COLOR_INTERRUPCAO)
+
+        off = draw_overlay(image, labels, roi, [], None, 0)
+        on = draw_overlay(image, labels, roi, [], None, 0, gap_alert=True)
+        self.assertFalse((off[40, -2] == red).all())
+        self.assertTrue((on[40, -2] == red).all())
+
 
 class TestRoiEnergy(unittest.TestCase):
     """Energia reduzida da região de interesse, usada no tempo real."""
@@ -193,6 +204,56 @@ class TestRun(unittest.TestCase):
         b, g, r = frame[int(h * 0.75), w // 2].astype(int)
         self.assertGreater(g, b + 30)
         self.assertGreater(g, r + 30)
+
+    def test_interrupcao_so_aparece_depois_de_confirmada(self):
+        video = self.tmp / "teste.mp4"
+        write_video(video, n_frames=8)
+        gap = [(3, 7)]
+        # Um quadro solto com falha, um sem falha e depois seis seguidos
+        outputs = [gap, [], gap, gap, gap, gap, gap, gap]
+        with mock.patch.object(realtime, "find_gaps", side_effect=outputs), \
+                mock.patch.object(realtime, "draw_overlay", wraps=draw_overlay) as draw:
+            run(str(video), show=False, output_dir=self.tmp)
+
+        shown = [call.args[3] for call in draw.call_args_list]
+        alerts = [call.args[6] for call in draw.call_args_list]
+        self.assertEqual(shown, [[]] * 6 + [gap] * 2)
+        self.assertEqual(alerts, [False] * 6 + [True] * 2)
+
+    def test_fps_escrito_nao_passa_da_taxa_do_video(self):
+        video = self.tmp / "teste.mp4"
+        write_video(video, n_frames=4)
+        capture = cv2.VideoCapture(str(video))
+        video_fps = capture.get(cv2.CAP_PROP_FPS)
+        capture.release()
+        with mock.patch.object(realtime, "draw_overlay", wraps=draw_overlay) as draw:
+            run(str(video), show=False, output_dir=self.tmp)
+
+        for call in draw.call_args_list:
+            self.assertLessEqual(call.args[5], video_fps)
+
+    def test_janela_respeita_a_taxa_do_video(self):
+        video = self.tmp / "teste.mp4"
+        write_video(video, n_frames=3)
+        with mock.patch.object(cv2, "imshow"), \
+                mock.patch.object(cv2, "destroyAllWindows"), \
+                mock.patch.object(cv2, "waitKey", return_value=-1) as wait, \
+                mock.patch.object(realtime.time, "perf_counter", side_effect=range(100)):
+            run(str(video), show=True, output_dir=self.tmp)
+        # Relógio falso de 1 s por leitura: quadro atrasado, espera mínima
+        self.assertEqual([call.args[0] for call in wait.call_args_list], [1] * 3)
+
+        ticks = (i * 1e-6 for i in range(100))
+        with mock.patch.object(cv2, "imshow"), \
+                mock.patch.object(cv2, "destroyAllWindows"), \
+                mock.patch.object(cv2, "waitKey", return_value=-1) as wait, \
+                mock.patch.object(realtime.time, "perf_counter", side_effect=ticks):
+            run(str(video), show=True, output_dir=self.tmp)
+        # Processamento quase instantâneo: espera o tempo inteiro do quadro
+        capture = cv2.VideoCapture(str(video))
+        expected = round(1000 / capture.get(cv2.CAP_PROP_FPS))
+        capture.release()
+        self.assertEqual([call.args[0] for call in wait.call_args_list], [expected] * 3)
 
     def test_video_inexistente(self):
         with self.assertRaises(IOError):
