@@ -46,6 +46,10 @@ MIN_REGION_BLOCKS = 6  # regiões táteis menores que isso são descartadas
 MIN_TACTILE_FRACTION = 0.5 #fração mínima de blocos táteis por linha
 GAP_MIN_ROWS = 3 #numero de linhas seguidades que caracteriza uma interrupção
 TRAIL_COLUMN_OCCUPANCY = 0.5
+# O aviso só sai se a interrupção aparecer em todos estes quadros seguidos.
+# Escolhido nos vídeos video1, liepe1 e liepe2: precisa ser validado em outros.
+GAP_CONFIRM_FRAMES = 5
+GAP_HOLD_FRAMES = 30  # quadros em que o aviso continua na tela (1 s a 30 fps)
 
 # --- Degraus (Etapa 6) ---
 STEP_BLUR_SIGMA = 3.0  # suaviza mais que a Etapa 1: o degrau é uma borda grande

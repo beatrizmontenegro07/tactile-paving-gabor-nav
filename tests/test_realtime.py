@@ -101,6 +101,17 @@ class TestDrawOverlay(unittest.TestCase):
         draw_overlay(self.image, labels, self.roi, [(0, 0)], 150, 10.0)
         np.testing.assert_array_equal(self.image, copia)
 
+    def test_aviso_de_interrupcao_aparece_no_topo(self):
+        labels = np.zeros((4, 5), dtype=np.uint8)
+        roi = (SIZE * 2, SIZE * 6, 0, SIZE * 5)
+        image = np.full((SIZE * 6, SIZE * 5, 3), 128, dtype=np.uint8)
+        red = np.array(config.COLOR_INTERRUPCAO)
+
+        off = draw_overlay(image, labels, roi, [], None, 0)
+        on = draw_overlay(image, labels, roi, [], None, 0, gap_alert=True)
+        self.assertFalse((off[40, -2] == red).all())
+        self.assertTrue((on[40, -2] == red).all())
+
 
 class TestRoiEnergy(unittest.TestCase):
     """Energia reduzida da região de interesse, usada no tempo real."""
@@ -193,6 +204,21 @@ class TestRun(unittest.TestCase):
         b, g, r = frame[int(h * 0.75), w // 2].astype(int)
         self.assertGreater(g, b + 30)
         self.assertGreater(g, r + 30)
+
+    def test_interrupcao_so_aparece_depois_de_confirmada(self):
+        video = self.tmp / "teste.mp4"
+        write_video(video, n_frames=8)
+        gap = [(3, 7)]
+        # Um quadro solto com falha, um sem falha e depois seis seguidos
+        outputs = [gap, [], gap, gap, gap, gap, gap, gap]
+        with mock.patch.object(realtime, "find_gaps", side_effect=outputs), \
+                mock.patch.object(realtime, "draw_overlay", wraps=draw_overlay) as draw:
+            run(str(video), show=False, output_dir=self.tmp)
+
+        shown = [call.args[3] for call in draw.call_args_list]
+        alerts = [call.args[6] for call in draw.call_args_list]
+        self.assertEqual(shown, [[]] * 6 + [gap] * 2)
+        self.assertEqual(alerts, [False] * 6 + [True] * 2)
 
     def test_video_inexistente(self):
         with self.assertRaises(IOError):

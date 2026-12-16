@@ -167,3 +167,26 @@ def find_gaps(labels: np.ndarray, orientation: float) -> list[tuple[int, int]]:
         gaps.append((center_row, center_col))
 
     return gaps
+
+
+def confirm_gaps(history: list[list[tuple[int, int]]]) -> bool:
+    """Diz se o aviso de interrupção deve estar ativo no quadro atual.
+
+    Uma falha de classificação costuma durar poucos quadros. Por isso o aviso só
+    sai depois de config.GAP_CONFIRM_FRAMES quadros seguidos com interrupção, e
+    continua por mais config.GAP_HOLD_FRAMES quadros, para dar tempo de perceber.
+
+    Entrada:
+        history: saídas de find_gaps, da mais antiga para a mais nova. Bastam os
+            últimos GAP_CONFIRM_FRAMES + GAP_HOLD_FRAMES quadros.
+    Saída:
+        True se o aviso estiver ativo.
+    """
+    n = config.GAP_CONFIRM_FRAMES
+    recent = list(history)[-(n + config.GAP_HOLD_FRAMES) :]
+    run = 0  # quadros seguidos com interrupção
+    for gaps in recent:
+        run = run + 1 if gaps else 0
+        if run >= n:
+            return True
+    return False

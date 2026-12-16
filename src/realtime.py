@@ -25,7 +25,7 @@ from src.gabor import build_bank, gabor_energy
 from src.postprocess import clean_mask
 from src.preprocessing import preprocess, resize_to_width
 from src.steps import confirm_step, detect_step
-from src.track import find_gaps, trail_orientation
+from src.track import confirm_gaps, find_gaps, trail_orientation
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = ROOT / "outputs" / "videos"  # vale de qualquer pasta (ex.: notebooks/)
@@ -44,6 +44,7 @@ def draw_overlay(
     gaps: list[tuple[int, int]],
     step_row: int | None,
     fps: float,
+    gap_alert: bool = False,
 ) -> np.ndarray:
     """Desenha os resultados de um quadro por cima da imagem.
 
@@ -55,6 +56,7 @@ def draw_overlay(
         gaps: interrupções, em posições (linha, coluna) da grade.
         step_row: linha do degrau na imagem, ou None se não houver.
         fps: quadros por segundo, para escrever no canto.
+        gap_alert: se True, escreve o aviso de interrupção no topo da imagem.
     Saída:
         Nova imagem com a sobreposição (a entrada não é alterada).
     """
@@ -92,6 +94,13 @@ def draw_overlay(
     text = f"FPS: {fps:.1f}"
     cv2.putText(out, text, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 0, 0), 4)
     cv2.putText(out, text, (10, 25), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2)
+
+    # 6. Aviso de interrupção confirmada, em posição fixa: continua legível mesmo
+    #    nos quadros em que a falha não é detectada
+    if gap_alert:
+        cv2.rectangle(out, (0, 36), (out.shape[1], 76), config.COLOR_INTERRUPCAO, -1)
+        cv2.putText(out, "TRILHA INTERROMPIDA", (10, 65),
+                    cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
     return out
 
 
@@ -179,6 +188,7 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
 
     history = []  # rótulos dos últimos quadros, para o voto em clean_mask
     step_rows = []  # saídas de detect_step dos últimos quadros
+    gap_history = []  # saídas de find_gaps dos últimos quadros
     frame_times = []  # tempo de processamento de cada quadro, em segundos
     fps = 0.0
     # Thread extra: o degrau não depende do Gabor, então os dois rodam juntos
@@ -205,6 +215,11 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
         # Interrupções
         theta = trail_orientation(cleaned, features["orientation"])  
         gaps = find_gaps(cleaned, theta) if theta is not None else []
+        gap_history.append(gaps)
+        gap_history = gap_history[
+            -(config.GAP_CONFIRM_FRAMES + config.GAP_HOLD_FRAMES) :
+        ]
+        gap_alert = confirm_gaps(gap_history)
         
         # degraus
         step_rows.append(step_task.result())
@@ -218,7 +233,8 @@ def run(source: str, show: bool = True, output_dir: Path = OUTPUT_DIR) -> float:
 
         # sobreposição do frame com blocos coloridos
         image = resize_to_width(frame, config.FRAME_WIDTH)
-        out = draw_overlay(image, cleaned, roi, gaps, step_row, fps)
+        shown_gaps = gaps if gap_alert else []  # só marca falhas com aviso ativo
+        out = draw_overlay(image, cleaned, roi, shown_gaps, step_row, fps, gap_alert)
 
         # salvar e mostrar
         if writer is None:
